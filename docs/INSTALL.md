@@ -134,6 +134,16 @@ make pyz                    # dist/ectool2.pyz, about 100 KB
 Contains all ectool2 code; needs system Python 3 and GTK 3. In-app help is
 included, docs are not.
 
+Release builds: `ectool2.pyz` and `ectool2.pyz.sig` on the GitHub releases
+page. The signature is an SSH signature by the key in
+`contrib/allowed_signers`:
+
+```bash
+ssh-keygen -Y verify -f contrib/allowed_signers -I ectool2-release \
+    -n ectool2-release -s ectool2.pyz.sig < ectool2.pyz
+chmod +x ectool2.pyz
+```
+
 ### System-wide
 
 ```bash
