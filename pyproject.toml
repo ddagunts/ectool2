@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ectool2"
+version = "1.0.0"
+description = "Graphical control panel for the ChromeOS Embedded Controller on Chromebooks running Linux"
+readme = "README.md"
+license = { text = "BSD-3-Clause" }
+requires-python = ">=3.9"
+# PyGObject + GTK 3 come from the distribution (python3-gi, gir1.2-gtk-3.0);
+# installing PyGObject from PyPI needs a compiler and dev headers.
+dependencies = []
+keywords = ["chromebook", "chromeos", "embedded-controller", "ec", "ectool", "gtk"]
+classifiers = [
+  "Environment :: X11 Applications :: GTK",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Hardware",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+ectool2 = "ectool2.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["ectool2*"]

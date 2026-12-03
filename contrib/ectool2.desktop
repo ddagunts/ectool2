@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=ectool2
+GenericName=Embedded Controller
+Comment=Monitor and control the ChromeOS Embedded Controller (battery, charging, fans, thermals, USB-C, LEDs)
+Exec=ectool2
+Icon=computer
+Terminal=false
+Categories=System;Settings;HardwareSettings;Monitor;
+Keywords=chromebook;ec;ectool;battery;fan;charge;thermal;usb-c;
+StartupNotify=true

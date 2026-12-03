@@ -1,0 +1,168 @@
+.TH ECTOOL2 1 "2026-12-03" "ectool2 1.0.0" "User Commands"
+.SH NAME
+ectool2 \- graphical control panel for the ChromeOS Embedded Controller
+.SH SYNOPSIS
+.B ectool2
+.RB [ \-d
+.IR DEVICE ]
+.RB [ \-\-demo ]
+.RB [ \-\-read\-only | \-\-read\-write ]
+.RB [ \-\-panel
+.IR ID ]
+.RB [ \-\-config
+.IR PATH ]
+.RB [ \-\-reset\-config ]
+.RB [ \-\-hide
+.IR IDS ]
+.RB [ \-\-show
+.IR IDS ]
+.RB [ \-\-list\-panels ]
+.RB [ \-\-probe ]
+.RB [ \-\-dump ]
+.SH DESCRIPTION
+.B ectool2
+monitors and controls the Embedded Controller (EC) of Chromebooks and other
+machines with a Chrome EC, through the Linux
+.I cros_ec
+driver
+.RI ( /dev/cros_ec ).
+It covers battery and charging (including charge limits), USB\-C power
+delivery, temperatures and thermal thresholds, fans, keyboard backlight,
+LEDs, lightbar, motion sensors and lid angle, ADC, EC console, flash and
+write protection, POST codes, panic data, reboot and hibernate, board info
+(CBI), GPIOs, I2C, host events, RTC, and a raw host command console for
+everything else.
+.PP
+Panels can be hidden (Ctrl+H in the GUI, or
+.BR \-\-hide ).
+Panels the EC does not support are hidden automatically.
+.PP
+Without
+.BR \-\-probe ,
+.BR \-\-dump ,
+.B \-\-list\-panels
+or a settings option
+.RB ( \-\-hide ,
+.BR \-\-show ,
+.BR \-\-reset\-config ),
+the GTK 3 GUI starts.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Print option summary and exit.
+.TP
+.B \-\-version
+Print the version and exit.
+.TP
+.BR \-d ", " \-\-device " " \fIDEVICE\fR
+EC device node, e.g.
+.I /dev/cros_ec
+or
+.IR /dev/cros_pd .
+Default: the configured default device, else the first of
+.I /dev/cros_ec
+and other
+.I /dev/cros_*
+nodes.
+.TP
+.B \-\-demo
+Simulated EC. No hardware or permissions needed.
+.TP
+.B \-\-read\-only
+Block state\-changing commands for this session.
+.TP
+.B \-\-read\-write
+Allow state\-changing commands for this session even if read\-only mode is
+saved in the configuration.
+.TP
+.BI \-\-panel " ID"
+Panel to open at startup.
+.TP
+.BI \-\-config " PATH"
+Use this settings file.
+.TP
+.B \-\-reset\-config
+Restore default settings, save them, and exit.
+.TP
+.BI \-\-hide " IDS"
+Hide the comma\-separated panel ids (saved), and exit.
+.TP
+.BI \-\-show " IDS"
+Un\-hide the comma\-separated panel ids (saved), and exit.
+.PP
+The three options above only edit the settings; combine them with
+.BR \-\-list\-panels ,
+.B \-\-probe
+or
+.BR \-\-dump ,
+or run
+.B ectool2
+again to start the GUI.
+.TP
+.B \-\-list\-panels
+Print panel ids, categories and titles, marking hidden ones, and exit.
+.TP
+.B \-\-probe
+Print which panels the EC supports and exit. Read\-only, no GUI.
+.TP
+.B \-\-dump
+Print a JSON report of the EC's readable state and exit. Read\-only, no GUI.
+.SH PANEL IDS
+.TS
+l l.
+System	overview info uptime features
+Power	battery charging power usbpd
+Thermal	thermal fans
+Lighting	kbdlight leds lightbar
+Sensors	motion adc
+Firmware	console flash port80 panic reboot cbi
+Hardware	gpio i2c hostevents rtc
+Advanced	raw memmap commands log ectool kernel
+.TE
+.SH KEYBOARD SHORTCUTS
+.TS
+l l.
+Ctrl+R, F5	refresh current panel
+Ctrl+P	pause or resume auto\-refresh
+Ctrl+F	search features (also finds hidden ones)
+Ctrl+H	manage features (hide, show)
+Ctrl+,	preferences
+F1	help for the current panel
+Ctrl+L	command log
+Ctrl+PgUp, Ctrl+PgDn	previous, next panel
+Alt+1 to Alt+9	n\-th visible panel
+Ctrl+Q	quit
+.TE
+.SH FILES
+.TP
+.I ~/.config/ectool2/config.json
+Settings (respects
+.BR XDG_CONFIG_HOME ).
+.TP
+.I /dev/cros_ec
+The EC character device. Normally root\-only; see
+.IR /etc/udev/rules.d/99\-cros\-ec.rules .
+.TP
+.I /usr/local/share/doc/ectool2/
+Documentation (INDEX.md).
+.SH EXIT STATUS
+0 on success; 1 if GTK or PyGObject is missing; 2 if the EC device cannot be
+opened (\fB\-\-probe\fR, \fB\-\-dump\fR).
+.SH SAFETY
+Some panels can power off the machine, disconnect the battery until AC is
+connected, stop fans, change thermal limits, or make persistent changes
+(flash protection, CBI). Risky actions ask for confirmation. Read\-only mode
+blocks all state changes. See SAFETY.md in the documentation.
+.SH EXAMPLES
+.nf
+ectool2 \-\-demo
+ectool2 \-\-panel battery \-\-read\-only
+sudo ectool2 \-\-dump > ec\-report.json
+ectool2 \-\-hide lightbar,gpio,i2c,cbi
+.fi
+.SH SEE ALSO
+.BR ectool (1),
+.BR flashrom (8),
+.BR udev (7)
+.SH LICENSE
+BSD 3\-Clause. Not affiliated with Google.

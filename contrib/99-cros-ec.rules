@@ -1,0 +1,21 @@
+# udev rule: let ordinary users talk to the ChromeOS Embedded Controller
+# without running ectool2 (or ectool) as root.
+#
+# Install:
+#     sudo cp contrib/99-cros-ec.rules /etc/udev/rules.d/
+#     sudo udevadm control --reload-rules && sudo udevadm trigger
+#
+# SECURITY: whoever can open these devices can do everything the EC allows:
+# cut off the battery, reboot/power off the machine, stop the fans, change
+# charge limits and thermal thresholds. See docs/SAFETY.md and docs/INSTALL.md.
+#
+# Option A (default, recommended for a personal laptop): grant access to the
+# user logged in at the local seat (systemd-logind "uaccess"). Remote/SSH
+# sessions and other users don't get access.
+KERNEL=="cros_ec|cros_pd|cros_fp|cros_ish|cros_scp|cros_tp", TAG+="uaccess"
+
+# Option B (shared machines): grant access to members of a group instead.
+# Comment out Option A, uncomment the line below, then:
+#     sudo groupadd --system cros_ec && sudo usermod -aG cros_ec "$USER"
+# and log out/in.
+#KERNEL=="cros_ec|cros_pd|cros_fp|cros_ish|cros_scp|cros_tp", GROUP="cros_ec", MODE="0660"
