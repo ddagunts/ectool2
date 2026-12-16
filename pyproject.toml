@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ectool2"
-version = "1.0.0"
+version = "1.1.0"
 description = "Graphical control panel for the ChromeOS Embedded Controller on Chromebooks running Linux"
 readme = "README.md"
 license = { text = "BSD-3-Clause" }
