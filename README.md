@@ -7,8 +7,9 @@ GTK 3 front end for the ChromeOS Embedded Controller on Linux. Talks to
 
 ## Features
 
-- 31 panels in 8 groups: battery, charging and charge limit, USB-C/PD,
-  temperatures and thresholds, fans, keyboard backlight, LEDs, lightbar,
+- 32 panels in 8 groups: battery, charging and charge limit, USB-C/PD,
+  temperatures and thresholds, fans, keyboard backlight, RGB keyboard
+  (whole keyboard, lighting zones, single keys), LEDs, lightbar,
   motion sensors and lid angle, ADC, EC console, flash and write protect,
   POST codes, panic data, reboot and hibernate, CBI, GPIOs, I2C, host events,
   RTC. See [docs/FEATURES.md](docs/FEATURES.md).

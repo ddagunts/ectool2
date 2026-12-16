@@ -150,6 +150,14 @@ UNION_CASES = [
     ("offsetof(struct ec_response_usb_pd_control_v2, cc_state)", "<BBB32s"),
 ]
 
+# Structs only the EC repo's ec_commands.h has (not the kernel header):
+# (guard macro, C type, python format).  Skipped when the guard is missing.
+EC_REPO_CASES = [
+    ("EC_CMD_RGBKBD", "struct ec_params_rgbkbd", "<B4s"),
+    ("EC_CMD_RGBKBD", "struct ec_response_rgbkbd", "<B"),
+    ("EC_CMD_RGBKBD", "struct ec_params_rgbkbd_set_color", "<BB"),
+]
+
 SHIM = r"""
 #include <stdint.h>
 #include <stddef.h>
@@ -197,6 +205,9 @@ int main(void) {"""]
             lines.append(f'  printf("%zu\\n", sizeof({ctype}));')
         for expr, _ in UNION_CASES:
             lines.append(f'  printf("%zu\\n", (size_t)({expr}));')
+        for guard, ctype, _ in EC_REPO_CASES:
+            lines.append(f'#ifdef {guard}\n  printf("%zu\\n", sizeof({ctype}));\n'
+                         f'#else\n  printf("0\\n");\n#endif')
         lines.append("  return 0; }")
         src = os.path.join(tmp, "sizes.c")
         with open(src, "w") as f:
@@ -218,3 +229,12 @@ def test_struct_size(c_sizes, i):
 def test_union_layout(c_sizes, i):
     expr, fmt = UNION_CASES[i]
     assert struct.calcsize(fmt) == c_sizes[len(CASES) + i], f"{expr}: python {fmt!r}"
+
+
+@pytest.mark.parametrize("i", range(len(EC_REPO_CASES)), ids=[c for _, c, _ in EC_REPO_CASES])
+def test_ec_repo_struct_size(c_sizes, i):
+    guard, ctype, fmt = EC_REPO_CASES[i]
+    size = c_sizes[len(CASES) + len(UNION_CASES) + i]
+    if not size:
+        pytest.skip(f"{guard} not in this header (EC repo only)")
+    assert struct.calcsize(fmt) == size, f"{ctype}: python {fmt!r}"

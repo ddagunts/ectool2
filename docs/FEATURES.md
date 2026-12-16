@@ -17,7 +17,7 @@ Risk levels:
 | System | [Overview](#overview), [Version & Identity](#version--identity), [Uptime & Resets](#uptime--resets), [EC Feature Flags](#ec-feature-flags) |
 | Power | [Battery](#battery), [Charging & Limits](#charging--limits), [Power & Switches](#power--switches), [USB-C / Power Delivery](#usb-c--power-delivery) |
 | Thermal | [Temperatures](#temperatures), [Fans](#fans) |
-| Lighting | [Keyboard Backlight & PWM](#keyboard-backlight--pwm), [LEDs](#leds), [Lightbar](#lightbar) |
+| Lighting | [Keyboard Backlight & PWM](#keyboard-backlight--pwm), [RGB Keyboard](#rgb-keyboard), [LEDs](#leds), [Lightbar](#lightbar) |
 | Sensors | [Motion Sensors & Lid](#motion-sensors--lid), [ADC Channels](#adc-channels) |
 | Firmware | [EC Console Log](#ec-console-log), [Flash & Write Protect](#flash--write-protect), [POST Codes](#post-codes-port-80), [Panic / Crash Info](#panic--crash-info), [Reboot & Hibernate](#reboot--hibernate), [Board Info (CBI)](#board-info-cbi) |
 | Hardware | [GPIOs](#gpios), [I2C Passthrough](#i2c-passthrough), [Host Events](#host-events), [Real-Time Clock](#real-time-clock) |
@@ -346,6 +346,34 @@ Backlight slider 0-100 % and preset buttons, applied while dragging. The OS
 
 PWM channels: raw duty 0-65535 for type 0 generic (board-specific index),
 1 keyboard light, 2 display light.
+
+### RGB Keyboard
+
+`rgbkbd`. Risk: low. RGBKBD (0x013B), RGBKBD_SET_COLOR (0x013A). Chromebooks
+with an RGB keyboard; hidden elsewhere.
+
+| Keyboard type (GET_CONFIG) | Example | Zones | Ids |
+|---|---|---|---|
+| 1 per-key | Vell | 5 column groups (as ChromeOS) | key ids, 1-127 |
+| 2 four zones, 40 LEDs | Taniks | 4 x 10 LEDs | 1-10, 11-20, 21-30, 31-40 |
+| 3 four zones, 12 LEDs | Osiris | 4 x 3 LEDs | 1-3, 4-6, 7-9, 10-12 |
+| 4 four zones, 4 LEDs | Mithrax | 4 x 1 LED | 1, 2, 3, 4 |
+
+Zones run left to right. Zone maps follow the ChromeOS `rgbkbd` daemon.
+
+| Control | Effect |
+|---|---|
+| Layout | Detected type; override when the EC reports type 0 (unknown) or older firmware lacks GET_CONFIG |
+| Brightness | Keyboard backlight percentage (same as Keyboard Backlight) |
+| Whole keyboard | One colour for all keys (RGBKBD CLEAR); White, Rainbow, Off presets |
+| Lighting zones | One swatch per zone; picking a colour applies that zone. Apply all zones sends every swatch |
+| Single key / LED | Colour of one id; on per-key keyboards the key name is shown |
+| Scale | Per-LED R/G/B current scale (colour calibration) |
+| Demo | EC animation: Off, Flow, Dot |
+
+The EC cannot report colours, so swatches show what was last sent from the
+panel. Colours, scales and demos are kept until changed or EC reboot; on
+ChromeOS the `rgbkbd` daemon may repaint the keyboard.
 
 ### LEDs
 

@@ -201,12 +201,74 @@ def test_flash_protect_only_writable(ec):
     assert ec.flash_protect()["flags"] & 0x4
 
 
+def test_rgbkbd_config_and_zones(ec):
+    m = ec.t
+    cfg = ec.rgbkbd_config()
+    assert cfg["type"] == P.RGBKBD_TYPE_FOUR_ZONES_40_LEDS
+    assert len(cfg["zones"]) == 4 and cfg["leds"] == 40
+    ec.rgbkbd_set_zones(cfg["type"], {0: (255, 0, 0), 3: (0, 0, 255)})
+    assert m.rgbkbd[1] == m.rgbkbd[10] == (255, 0, 0)
+    assert m.rgbkbd[11] == (0xFF, 0xFF, 0xD2)               # zone 1 untouched
+    assert m.rgbkbd[31] == m.rgbkbd[40] == (0, 0, 255)
+    with pytest.raises(ValueError):
+        ec.rgbkbd_set_zones(cfg["type"], {4: (1, 2, 3)})
+    with pytest.raises(ValueError):
+        ec.rgbkbd_set_zones(P.RGBKBD_TYPE_UNKNOWN, {0: (1, 2, 3)})
+
+
+def test_rgbkbd_clear_demo_scale(ec):
+    m = ec.t
+    ec.rgbkbd_demo(2)
+    assert m.rgbkbd_demo == 2
+    ec.rgbkbd_clear((1, 2, 3))
+    assert m.rgbkbd_demo == 0 and set(m.rgbkbd) == {(1, 2, 3)}
+    ec.rgbkbd_set_scale(5, (10, 20, 30))
+    assert m.rgbkbd_scale[5] == (10, 20, 30)
+    with pytest.raises(ValueError):
+        ec.rgbkbd_demo(3)
+    with pytest.raises(ValueError):
+        ec.rgbkbd_clear((256, 0, 0))
+
+
+def test_rgbkbd_set_color_packs_and_splits(ec):
+    m = ec.t
+    m.rgbkbd_leds = set(range(128))
+    ec.max_request = 32                       # room for 10 colours per command
+    n = len(m.log.snapshot())
+    ec.rgbkbd_set_color(100, [(i, 0, 255 - i) for i in range(28)])
+    sent = [t for t in m.log.snapshot()[n:] if t.command == P.EC_CMD_RGBKBD_SET_COLOR]
+    assert [(t.request[0], t.request[1], len(t.request)) for t in sent] == [
+        (100, 10, 32), (110, 10, 32), (120, 8, 26)]
+    assert m.rgbkbd[100] == (0, 0, 255) and m.rgbkbd[127] == (27, 0, 228)
+    with pytest.raises(ValueError):
+        ec.rgbkbd_set_color(127, [(0, 0, 0)] * 2)  # past key 127
+
+
+def test_rgbkbd_set_keys_groups_runs(ec):
+    m = ec.t
+    n = len(m.log.snapshot())
+    ec.rgbkbd_set_keys({5: (1, 1, 1), 3: (2, 2, 2), 4: (3, 3, 3), 9: (4, 4, 4)})
+    sent = [t for t in m.log.snapshot()[n:] if t.command == P.EC_CMD_RGBKBD_SET_COLOR]
+    assert [(t.request[0], t.request[1]) for t in sent] == [(3, 3), (9, 1)]
+    assert m.rgbkbd[3:6] == [(2, 2, 2), (3, 3, 3), (1, 1, 1)]
+
+
+def test_rgbkbd_zone_maps_are_sane():
+    for kb_type, zones in P.RGBKBD_ZONES.items():
+        ids = [k for z in zones for k in z]
+        assert len(ids) == len(set(ids)) and all(0 < k < P.RGBKBD_MAX_KEY_COUNT for k in ids)
+        assert kb_type in P.RGBKBD_TYPES
+    assert set(P.RGBKBD_KEY_NAMES) <= {k for z in P.RGBKBD_ZONES[P.RGBKBD_TYPE_PER_KEY]
+                                       for k in z}
+
+
 # --------------------------------------------------------------- read-only
 def test_read_only_blocks_writes_before_sending():
     m = MockEC()
     ec = ChromeEC(m, read_only=True)
     n = len(m.log.snapshot())
     for fn in (lambda: ec.fan_set_rpm(0), lambda: ec.kb_backlight_set(1),
+               lambda: ec.rgbkbd_clear((1, 2, 3)), lambda: ec.rgbkbd_set_color(1, [(1, 2, 3)]),
                lambda: ec.reboot_ec(4), lambda: ec.battery_cutoff(),
                lambda: ec.hibernation_delay(10), lambda: ec.pd_control(0, role=3),
                lambda: ec.i2c_xfer(0, 0x50, b"\x00\x01\x02", 0),
@@ -230,7 +292,9 @@ def test_every_writes_method_is_marked():
                 "lightbar_set_rgb", "motion_calibrate", "charge_port_override", "pd_set",
                 "wireless_set", "backlight_enable", "force_lid_open", "config_power_button",
                 "usb_charge_mode", "rtc_set", "rtc_set_alarm", "host_event_set",
-                "host_event_clear", "flash_protect_set", "gpio_set", "reboot_ec", "cbi_set"}
+                "host_event_clear", "flash_protect_set", "gpio_set", "reboot_ec", "cbi_set",
+                "rgbkbd_set_color", "rgbkbd_set_keys", "rgbkbd_set_zones", "rgbkbd_clear",
+                "rgbkbd_demo", "rgbkbd_set_scale"}
     marked = {n for n in dir(ChromeEC) if getattr(getattr(ChromeEC, n), "writes", False)}
     assert expected == marked
 

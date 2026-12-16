@@ -8,7 +8,7 @@ order of CATEGORIES.
 from .advanced import CommandLog, Commands, Ectool, Kernel, Memmap, Raw
 from .firmware import Cbi, Console, Flash, Panic, Port80, Reboot
 from .hw import Gpio, HostEvents, I2c, Rtc
-from .lights import KbdLight, Leds, Lightbar
+from .lights import KbdLight, Leds, Lightbar, RgbKeyboard
 from .power import Battery, Charging, PowerSwitches, UsbPd
 from .sensors import Adc, Motion
 from .system import Features, Identity, Overview, Uptime
@@ -21,7 +21,7 @@ PANELS = [
     Overview, Identity, Uptime, Features,
     Battery, Charging, PowerSwitches, UsbPd,
     Thermal, Fans,
-    KbdLight, Leds, Lightbar,
+    KbdLight, RgbKeyboard, Leds, Lightbar,
     Motion, Adc,
     Console, Flash, Port80, Panic, Reboot, Cbi,
     Gpio, I2c, HostEvents, Rtc,

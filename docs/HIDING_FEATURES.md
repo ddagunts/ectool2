@@ -21,7 +21,7 @@ Ctrl+H, Menu > Manage features, or the link at the bottom of the sidebar.
 | Button | Result |
 |---|---|
 | Show all | Nothing hidden by choice. Unsupported panels still follow the option below. |
-| Essentials only | Overview, Battery, Charging & Limits, Power & Switches, USB-C/PD, Temperatures, Fans, Keyboard Backlight, LEDs. |
+| Essentials only | Overview, Battery, Charging & Limits, Power & Switches, USB-C/PD, Temperatures, Fans, Keyboard Backlight, RGB Keyboard, LEDs. |
 | Hide risky features | Also hides Charging, Temperatures, Fans, Flash, Reboot, CBI, GPIOs, I2C, Host Events, Raw, ectool. |
 
 Presets only set the checkboxes.
@@ -67,7 +67,7 @@ Panel ids:
 | System | `overview` `info` `uptime` `features` |
 | Power | `battery` `charging` `power` `usbpd` |
 | Thermal | `thermal` `fans` |
-| Lighting | `kbdlight` `leds` `lightbar` |
+| Lighting | `kbdlight` `rgbkbd` `leds` `lightbar` |
 | Sensors | `motion` `adc` |
 | Firmware | `console` `flash` `port80` `panic` `reboot` `cbi` |
 | Hardware | `gpio` `i2c` `hostevents` `rtc` |

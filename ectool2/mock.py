@@ -39,6 +39,7 @@ class MockEC(Transport):
         0x99: 1, 0x9E: 0, 0xA0: 0, 0xA1: 0, 0xA2: 1, 0xA4: 0, 0xA8: 0, 0xAA: 0, 0xB7: 0,
         0xD2: 0, 0xD3: 0, 0x101: 2, 0x102: 0, 0x103: 0, 0x105: 0, 0x114: 0, 0x11A: 0,
         0x11B: 1, 0x11F: 0, 0x120: 0, 0x121: 0, 0x123: 0, 0x124: 0, 0x133: 0,
+        0x13A: 0, 0x13B: 0,
         0x600: 0, 0x601: 0,
     }
 
@@ -65,6 +66,12 @@ class MockEC(Transport):
         self.fan_duty = 0
         self.fan_rpm = 2400.0
         self.kb_light = 40
+        # RGB keyboard: 4 zones of 10 LEDs (ids 1-40), like Taniks.
+        self.rgbkbd_type = P.RGBKBD_TYPE_FOUR_ZONES_40_LEDS
+        self.rgbkbd_leds = set(range(1, 41))
+        self.rgbkbd = [(0xFF, 0xFF, 0xD2)] * P.RGBKBD_MAX_KEY_COUNT
+        self.rgbkbd_scale = [(0xFF, 0xFF, 0xFF)] * P.RGBKBD_MAX_KEY_COUNT
+        self.rgbkbd_demo = 0
         self.leds = {i: "auto" for i in range(len(P.LED_IDS))}
         self.thresholds = {i: [[358, 368, 378], [348, 0, 0], 318, 358] for i in range(5)}
         self.rtc_base = int(time.time())
@@ -412,6 +419,35 @@ class MockEC(Transport):
 
     def _cmd_0028(self, v, d):
         raise _Fail(P.EC_RES_INVALID_COMMAND)  # no lightbar on this "board"
+
+    # -------------------------------------------------------------- RGB keyboard
+    def _cmd_013a(self, v, d):
+        start, n = struct.unpack_from("<BB", d)
+        if start + n > P.RGBKBD_MAX_KEY_COUNT or len(d) < 2 + 3 * n:
+            raise _Fail(P.EC_RES_INVALID_PARAM)
+        self.rgbkbd_demo = 0
+        for i in range(n):
+            if start + i in self.rgbkbd_leds:       # unmapped ids: silently ignored
+                self.rgbkbd[start + i] = tuple(d[2 + 3 * i:5 + 3 * i])
+
+    def _cmd_013b(self, v, d):
+        sub = d[0]
+        if sub == P.RGBKBD_SUBCMD_CLEAR:
+            self.rgbkbd_demo = 0
+            self.rgbkbd = [tuple(d[1:4])] * P.RGBKBD_MAX_KEY_COUNT
+        elif sub == P.RGBKBD_SUBCMD_DEMO:
+            if d[1] >= len(P.RGBKBD_DEMOS):
+                raise _Fail(P.EC_RES_INVALID_PARAM)
+            self.rgbkbd_demo = d[1]
+        elif sub == P.RGBKBD_SUBCMD_SET_SCALE:
+            if d[1] >= P.RGBKBD_MAX_KEY_COUNT:
+                raise _Fail(P.EC_RES_INVALID_PARAM)
+            self.rgbkbd_scale[d[1]] = tuple(d[2:5])
+        elif sub == P.RGBKBD_SUBCMD_GET_CONFIG:
+            return struct.pack("<B", self.rgbkbd_type)
+        else:
+            raise _Fail(P.EC_RES_INVALID_PARAM)
+        return b""
 
     # -------------------------------------------------------------- motion
     def _cmd_002b(self, v, d):

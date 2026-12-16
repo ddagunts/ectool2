@@ -8,7 +8,7 @@
 | [INSTALL.md](INSTALL.md) | Dependencies per distribution, driver check, permissions, build, install, removal. |
 | [USER_GUIDE.md](USER_GUIDE.md) | Window layout, sidebar, refresh, changes, read-only mode, graphs, tables, menu, preferences, reports, shortcuts. |
 | [HIDING_FEATURES.md](HIDING_FEATURES.md) | Hiding panels: dialog, context menu, presets, command line, settings file. |
-| [FEATURES.md](FEATURES.md) | All 31 panels: values, controls, EC commands, risk, persistence. |
+| [FEATURES.md](FEATURES.md) | All 32 panels: values, controls, EC commands, risk, persistence. |
 | [SAFETY.md](SAFETY.md) | Protections, risk table, recovery. |
 | [CONFIGURATION.md](CONFIGURATION.md) | Settings file keys. |
 | [CLI.md](CLI.md) | Options, exit codes, `--probe`, `--dump`. Also `man ectool2`. |

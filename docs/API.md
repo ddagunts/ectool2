@@ -132,6 +132,10 @@ plain dicts/ints/lists; the docstrings in `ec.py` name the C structs.
 | `pwm_get_duty(type, index=0)` / W `pwm_set_duty(type, index, duty)` | duty 0-65535 |
 | `led_query(id)` -> `{color: max}` / W `led_set(id, {color: v})` / W `led_auto(id)` | ids/colours in `protocol.LED_IDS`/`LED_COLORS` |
 | `lightbar_version/brightness/seq/demo/get_rgb` / W `lightbar_power/init/set_brightness/set_seq/set_demo/set_rgb` | |
+| `rgbkbd_config()` -> `{type, name, zones, leds}` | zones: lists of key/LED ids, from `protocol.RGBKBD_ZONES` |
+| W `rgbkbd_set_color(start_key, [(r, g, b), ...])`, W `rgbkbd_set_keys({key: (r, g, b)})` | split to fit the request size |
+| W `rgbkbd_set_zones(type, {zone: (r, g, b)})`, W `rgbkbd_clear((r, g, b))` | |
+| W `rgbkbd_demo(n)`, W `rgbkbd_set_scale(key, (r, g, b))` | demos in `protocol.RGBKBD_DEMOS` |
 
 ### Sensors
 

@@ -536,6 +536,91 @@ class ChromeEC:
         """led 0-3, or 4 for all segments."""
         self._lb(P.LIGHTBAR_CMD_SET_RGB, struct.pack("<BBBB", led, r, g, b))
 
+    # ------------------------------------------------------------ RGB keyboard
+    # The EC cannot report the colours it shows: these are write-only, apart
+    # from the keyboard type.  Brightness is the normal keyboard backlight
+    # (kb_backlight_set).
+    def _rgbkbd(self, sub: int, args: bytes = b"") -> bytes:
+        """EC_CMD_RGBKBD: ec_params_rgbkbd is subcmd + a 4-byte union (<B4s)."""
+        return self.cmd(P.EC_CMD_RGBKBD, 0, struct.pack("<B4s", sub, args), 1)
+
+    def rgbkbd_config(self) -> dict:
+        """RGBKBD_SUBCMD_GET_CONFIG -> ec_response_rgbkbd (<B): keyboard type,
+        plus its zones (lists of key/LED ids) when the layout is known."""
+        kb_type = unpack("<B", self._rgbkbd(P.RGBKBD_SUBCMD_GET_CONFIG))[0]
+        zones = P.RGBKBD_ZONES.get(kb_type, [])
+        return {"type": kb_type, "name": P.RGBKBD_TYPES.get(kb_type, f"#{kb_type}"),
+                "zones": zones, "leds": sum(len(z) for z in zones)}
+
+    @staticmethod
+    def _rgb(color) -> tuple:
+        r, g, b = (int(c) for c in color)
+        if not all(0 <= c <= 255 for c in (r, g, b)):
+            raise ValueError(f"colour components must be 0-255, got {color!r}")
+        return r, g, b
+
+    @writes
+    def rgbkbd_set_color(self, start_key: int, colors) -> None:
+        """EC_CMD_RGBKBD_SET_COLOR: colours [(r, g, b), ...] for keys
+        start_key, start_key + 1, ...  Split to fit the EC's request size."""
+        colors = [self._rgb(c) for c in colors]
+        if start_key < 0 or start_key + len(colors) > P.RGBKBD_MAX_KEY_COUNT:
+            raise ValueError(f"keys {start_key}..{start_key + len(colors) - 1} outside "
+                             f"0..{P.RGBKBD_MAX_KEY_COUNT - 1}")
+        per_call = max(1, min(P.RGBKBD_MAX_KEY_COUNT, (self.max_request - 2) // 3))
+        for i in range(0, len(colors), per_call):
+            chunk = colors[i:i + per_call]
+            data = struct.pack("<BB", start_key + i, len(chunk))
+            data += b"".join(struct.pack("<BBB", *c) for c in chunk)
+            self.cmd(P.EC_CMD_RGBKBD_SET_COLOR, 0, data, 0)
+
+    @writes
+    def rgbkbd_set_keys(self, colors: dict) -> None:
+        """Set {key_id: (r, g, b)}; adjacent ids go out in one command."""
+        run_start, run = None, []
+        for key in sorted(colors):
+            if run and key != run_start + len(run):
+                self.rgbkbd_set_color(run_start, run)
+                run = []
+            if not run:
+                run_start = key
+            run.append(colors[key])
+        if run:
+            self.rgbkbd_set_color(run_start, run)
+
+    @writes
+    def rgbkbd_set_zones(self, kb_type: int, colors: dict) -> None:
+        """Set {zone_index: (r, g, b)} using the zone map of ``kb_type``."""
+        zones = P.RGBKBD_ZONES.get(kb_type)
+        if not zones:
+            raise ValueError(f"no zone layout known for keyboard type {kb_type}")
+        keys = {}
+        for zone, color in colors.items():
+            if not 0 <= zone < len(zones):
+                raise ValueError(f"zone {zone} outside 0..{len(zones) - 1}")
+            keys.update({k: color for k in zones[zone]})
+        self.rgbkbd_set_keys(keys)
+
+    @writes
+    def rgbkbd_clear(self, color=(0, 0, 0)) -> None:
+        """RGBKBD_SUBCMD_CLEAR: every key to one colour (default off)."""
+        self._rgbkbd(P.RGBKBD_SUBCMD_CLEAR, struct.pack("<BBB", *self._rgb(color)))
+
+    @writes
+    def rgbkbd_demo(self, demo: int) -> None:
+        """RGBKBD_SUBCMD_DEMO: 0 off, 1 flow, 2 dot (runs until changed)."""
+        if not 0 <= demo < len(P.RGBKBD_DEMOS):
+            raise ValueError(f"demo must be 0..{len(P.RGBKBD_DEMOS) - 1}")
+        self._rgbkbd(P.RGBKBD_SUBCMD_DEMO, struct.pack("<B", demo))
+
+    @writes
+    def rgbkbd_set_scale(self, key: int, scale) -> None:
+        """RGBKBD_SUBCMD_SET_SCALE: per-LED current scale (r, g, b), 0-255
+        each.  Calibration for colour balance; not saved by the EC."""
+        if not 0 <= key < P.RGBKBD_MAX_KEY_COUNT:
+            raise ValueError(f"key must be 0..{P.RGBKBD_MAX_KEY_COUNT - 1}")
+        self._rgbkbd(P.RGBKBD_SUBCMD_SET_SCALE, struct.pack("<BBBB", key, *self._rgb(scale)))
+
     # ------------------------------------------------------------ motion sense
     def _ms_version(self) -> int:
         return self.best_version(P.EC_CMD_MOTION_SENSE_CMD, 3)
@@ -1040,6 +1125,7 @@ class ChromeEC:
         grab("fans", self.fan_speeds)
         grab("fan_target_rpm", self.fan_target_rpm)
         grab("kb_backlight", self.kb_backlight)
+        grab("rgbkbd", lambda: self.rgbkbd_config() if self.supports(P.EC_CMD_RGBKBD) else None)
         grab("switches", self.switches)
         grab("lid_angle", self.lid_angle)
         grab("pd_ports", self.pd_ports)

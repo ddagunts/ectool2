@@ -89,6 +89,7 @@ e.g. `"<EcResultError: GET_CHIP_INFO: INVALID_COMMAND ...>"`. Bytes as hex.
 | `fans` | list of `{index, rpm, stalled}` |
 | `fan_target_rpm` | integer |
 | `kb_backlight` | `percent`, `enabled` |
+| `rgbkbd` | `type`, `name`, `zones`, `leds`; `null` without an RGB keyboard |
 | `switches` | `lid_open`, `power_button`, `wp_disabled`, `recovery`, `names` |
 | `lid_angle` | degrees or `null` |
 | `pd_ports` | integer |

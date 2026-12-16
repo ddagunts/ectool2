@@ -103,6 +103,9 @@ EC_CMD_GET_UPTIME_INFO = 0x0121
 EC_CMD_ADC_READ = 0x0123
 EC_CMD_ROLLBACK_INFO = 0x0124
 EC_CMD_TYPEC_STATUS = 0x0133
+# EC repo only (not in the kernel header): RGB keyboards.
+EC_CMD_RGBKBD_SET_COLOR = 0x013A
+EC_CMD_RGBKBD = 0x013B
 EC_CMD_BATTERY_GET_STATIC = 0x0600
 EC_CMD_BATTERY_GET_DYNAMIC = 0x0601
 
@@ -493,6 +496,61 @@ LIGHTBAR_CMD_RESUME = 21
 # EC repo: lightbar_msg_list.h
 LIGHTBAR_SEQUENCES = ["ERROR", "S5", "S3", "S0", "S5S3", "S3S0", "S0S3", "S3S5",
                       "STOP", "RUN", "KONAMI", "TEST", "TAP", "PROGRAM"]
+
+# RGB keyboard (EC repo: ec_commands.h; zone maps from platform2 rgbkbd/constants.cc)
+# Key/LED ids are 1-based; ids the board does not map are ignored by the EC.
+RGBKBD_MAX_KEY_COUNT = 128
+RGBKBD_SUBCMD_CLEAR = 1
+RGBKBD_SUBCMD_DEMO = 2
+RGBKBD_SUBCMD_SET_SCALE = 3
+RGBKBD_SUBCMD_GET_CONFIG = 4
+RGBKBD_DEMOS = ["Off", "Flow", "Dot"]
+RGBKBD_TYPE_UNKNOWN = 0
+RGBKBD_TYPE_PER_KEY = 1
+RGBKBD_TYPE_FOUR_ZONES_40_LEDS = 2
+RGBKBD_TYPE_FOUR_ZONES_12_LEDS = 3
+RGBKBD_TYPE_FOUR_ZONES_4_LEDS = 4
+RGBKBD_TYPES = {
+    RGBKBD_TYPE_UNKNOWN: "unknown",
+    RGBKBD_TYPE_PER_KEY: "per-key",
+    RGBKBD_TYPE_FOUR_ZONES_40_LEDS: "4 zones, 40 LEDs",
+    RGBKBD_TYPE_FOUR_ZONES_12_LEDS: "4 zones, 12 LEDs",
+    RGBKBD_TYPE_FOUR_ZONES_4_LEDS: "4 zones, 4 LEDs",
+}
+# Zones (left to right) as lists of key/LED ids, per keyboard type.  Per-key
+# keyboards use the five column groups ChromeOS uses for its rainbow mode.
+RGBKBD_ZONES = {
+    RGBKBD_TYPE_PER_KEY: [
+        [1, 2, 16, 17, 30, 31, 44, 46, 58, 60, 110, 111],
+        [3, 4, 5, 18, 19, 20, 32, 33, 34, 47, 48, 49, 112, 113, 114],
+        [6, 7, 8, 9, 21, 22, 23, 35, 36, 50, 61, 115, 116, 117, 118, 119],
+        [10, 11, 12, 24, 25, 26, 37, 38, 39, 51, 52, 53, 120, 121, 122, 123],
+        [13, 15, 27, 28, 29, 40, 41, 43, 54, 55, 57, 59, 62, 64, 79, 83, 84, 89],
+    ],
+    RGBKBD_TYPE_FOUR_ZONES_40_LEDS: [list(range(z * 10 + 1, z * 10 + 11)) for z in range(4)],
+    RGBKBD_TYPE_FOUR_ZONES_12_LEDS: [list(range(z * 3 + 1, z * 3 + 4)) for z in range(4)],
+    RGBKBD_TYPE_FOUR_ZONES_4_LEDS: [[1], [2], [3], [4]],
+}
+# ChromeOS rainbow preset colours (rgbkbd/constants.h).
+RGBKBD_RAINBOW_4 = [(0xC5, 0x22, 0x1F), (0xEC, 0x6A, 0x08), (0x1B, 0xB3, 0x19),
+                    (0x20, 0xB1, 0x89)]
+RGBKBD_RAINBOW_5 = [(0xC5, 0x22, 0x1F), (0xEC, 0x6A, 0x08), (0x1B, 0xB3, 0x19),
+                    (0x19, 0x37, 0xD2), (0x84, 0x20, 0xB4)]
+# Key ids on per-key keyboards (Vell layout).
+RGBKBD_KEY_NAMES = {
+    1: "`~", 2: "1", 3: "2", 4: "3", 5: "4", 6: "5", 7: "6", 8: "7", 9: "8", 10: "9",
+    11: "0", 12: "-", 13: "=", 15: "Backspace", 16: "Tab", 17: "Q", 18: "W", 19: "E",
+    20: "R", 21: "T", 22: "Y", 23: "U", 24: "I", 25: "O", 26: "P", 27: "[", 28: "]",
+    29: "\\", 30: "Search/Launcher", 31: "A", 32: "S", 33: "D", 34: "F", 35: "G", 36: "H",
+    37: "J", 38: "K", 39: "L", 40: ";", 41: "'", 43: "Enter", 44: "Left Shift", 46: "Z",
+    47: "X", 48: "C", 49: "V", 50: "B", 51: "N", 52: "M", 53: ",", 54: ".", 55: "/",
+    57: "Right Shift", 58: "Ctrl", 59: "Power", 60: "Left Alt", 61: "Space",
+    62: "Right Alt", 64: "Right Ctrl", 79: "Left", 83: "Up", 84: "Down", 89: "Right",
+    110: "Esc", 111: "T1 Back", 112: "T2 Refresh", 113: "T3 Full screen",
+    114: "T4 Overview", 115: "T5 Snapshot", 116: "T6 Brightness down",
+    117: "T7 Brightness up", 118: "T8 RGB backlight off", 119: "T9 Play/Pause",
+    120: "T10 Mic mute",
+}
 
 # Motion sense
 MOTIONSENSE_CMD_DUMP = 0

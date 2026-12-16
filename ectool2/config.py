@@ -44,7 +44,7 @@ DEFAULTS = {
 }
 
 # Panels shown by the "Essentials" preset in Manage Features.
-ESSENTIALS = ["overview", "battery", "charging", "thermal", "fans", "kbdlight", "leds",
+ESSENTIALS = ["overview", "battery", "charging", "thermal", "fans", "kbdlight", "rgbkbd", "leds",
               "usbpd", "power"]
 
 

@@ -48,6 +48,11 @@ Raw Host Command or ectool Passthrough.
 | `pwmgetkblight`, `pwmsetkblight PCT` | Keyboard Backlight | |
 | `pwmgetduty`, `pwmsetduty` | Keyboard Backlight > PWM channels | |
 | `led NAME query\|auto\|off\|COLOR\|COLOR=N...` | LEDs | |
+| `rgbkbd KEY RGB [RGB...]` | RGB Keyboard > Single key / LED, Lighting zones | colour picker instead of 0xRRGGBB |
+| `rgbkbd clear RGB` | RGB Keyboard > Whole keyboard | |
+| `rgbkbd demo N` | RGB Keyboard > Demo | |
+| `rgbkbd scale KEY RGB` | RGB Keyboard > Single key / LED > Scale | |
+| `rgbkbd getconfig` | RGB Keyboard > Keyboard > Type | |
 | `lightbar ...` | Lightbar | |
 | `motionsense`, `motionsense info N` | Motion Sensors > Sensors | |
 | `motionsense lid_angle` | Motion Sensors > Lid angle; Overview | |

@@ -3,6 +3,21 @@
 Format: [Keep a Changelog](https://keepachangelog.com/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+* RGB Keyboard panel (`rgbkbd`) for Chromebooks with RGB keyboards
+  (EC_CMD_RGBKBD, EC_CMD_RGBKBD_SET_COLOR): detected keyboard type, whole
+  keyboard colour with White/Rainbow/Off presets, per-zone colours for
+  4-zone keyboards (40, 12 or 4 LEDs) and per-key keyboards, single key or
+  LED colour and scale, EC demos, brightness. Layout override when the EC
+  does not report its type.
+* API: `rgbkbd_config`, `rgbkbd_set_color`, `rgbkbd_set_keys`,
+  `rgbkbd_set_zones`, `rgbkbd_clear`, `rgbkbd_demo`, `rgbkbd_set_scale`.
+  `--dump` has an `rgbkbd` key. Demo mode simulates a 4-zone, 40-LED
+  keyboard.
+
 ## [1.0.0] - 2026-12-03
 
 First release.
